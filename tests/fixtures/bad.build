@@ -1,0 +1,10 @@
+# Fixture: buildfile with deliberate syntax errors
+[virtual=aarch64le,elf +compress] .boot = {
+    startup-raspberrypi4
+    procnto-smp-instr -v
+}
+[uid=0] [gid=0] [perms=0666] file1
+[+script] .script = { display_msg one-line inline file
+}
+[blorf=1] weird.attr
+/usr/bin/my app = /tmp/app
