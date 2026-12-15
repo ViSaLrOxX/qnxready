@@ -1,0 +1,15 @@
+# Fixture: well-formed minimal buildfile
+[virtual=aarch64le,elf +compress] .boot = {
+    startup-raspberrypi4
+    procnto-smp-instr -v
+}
+
+[+script] .script = {
+    display_msg Welcome to QNX 8.0
+    devc-ser8250 -e -F -c 48000000 0xfe215000^2,188
+    reopen
+    [+session] sh
+}
+
+[uid=0 gid=0 perms=0755] /sbin/devc-ser8250 = devc-ser8250
+[type=link] /tmp = /dev/shmem
