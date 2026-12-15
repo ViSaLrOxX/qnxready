@@ -1,9 +1,8 @@
 # qnxready
 
 **Is your code ready for QNX 8.0?** `qnxready` is a host-side toolkit that
-answers that question *before* you install the QNX SDP. It runs on any
-Linux, macOS or Windows machine with Python 3.8+ — no QNX license, target
-hardware or QEMU image required.
+answers that question *before* you install the QNX SDP. It was demonstrated on Linux with Python 3.10.12. No QNX license, target
+hardware or QEMU image is required for the host checks.
 
 It helps developers porting Linux (or other POSIX) code to the
 [QNX 8.0](https://www.qnx.com/) real-time operating system, and developers
@@ -11,6 +10,45 @@ starting a fresh QNX project who want their build setup checked.
 
 > Unofficial community tool. Not affiliated with or endorsed by QNX /
 > BlackBerry. QNX is a trademark of QNX Software Systems Limited.
+
+## Reproduce the host demo
+
+This is a Linux-host developer tool for projects targeting **QNX 8.0**. The
+verified host is Linux x86_64 with Python 3.10.12. The demo requires no SDK,
+compiler, network access, or QNX guest. Run these commands at the repository root:
+
+```sh
+export PYTHONPATH=src
+python3 -m qnxready scan tests/fixtures/linux_server.c --compact --head 5
+python3 -m qnxready scan tests/fixtures/clean_qnx.c --require-source --compact
+python3 -m qnxready ifs tests/fixtures/bad.build
+python3 -m qnxready toolchain --target x86_64 -o qnx8-x86_64.cmake
+python3 -m unittest discover -s tests
+```
+
+Run each line separately. The deliberately incompatible C fixture and malformed
+image buildfile return exit 1; the comparison fixture, toolchain generator and
+test suite return exit 0. The scanner reports source locations, rule IDs and
+suggestions. Its comparison fixture having no findings does not establish that
+it builds or runs on QNX.
+
+### Optional next step with the licensed SDK
+
+The generated CMake file uses **QNX SDP 8.0**, the `qcc`/`QCC` drivers and
+`gcc_ntox86_64` for a 64-bit x86 target such as a QEMU guest. It does not contain
+or install the SDK. With a licensed QNX SDP 8.0 already installed, source its
+`qnxsdp-env.sh` and use the generated file in your own project:
+
+```sh
+cmake -S /path/to/your/project -B /path/to/your/qnx-build \
+  -DCMAKE_TOOLCHAIN_FILE=/absolute/path/to/qnx8-x86_64.cmake
+cmake --build /path/to/your/qnx-build
+```
+
+To run your resulting binary, transfer it to your compatible QNX 8.0 target
+and execute it there. The submitted demonstration does not claim an SDK
+compile, a guest boot, or a QNX runtime test. See the official QNX SDP
+installation and target-image instructions for those steps.
 
 ## What it does
 
@@ -110,9 +148,14 @@ rewrites your code.
 ## Tests
 
 ```sh
-python3 -m unittest discover -s tests
+PYTHONPATH=src python3 -m unittest discover -s tests
 ```
 
 ## License
 
 MIT
+
+## Authorship disclosure
+
+Vishal Sharma set the project scope and directed the work. AI tools designed,
+wrote and tested the prototype and prepared the documentation and demo.
